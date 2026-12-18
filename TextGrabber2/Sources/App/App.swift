@@ -384,6 +384,11 @@ extension App {
     }
   }
 
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    statusItemClicked()
+    return false
+  }
+
   func applicationDidBecomeActive(_ notification: Notification) {
     // LSUIElement = YES does not work reliably; keyboard events are sometimes not handled.
     NSApp.setActivationPolicy(.accessory)
