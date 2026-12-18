@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Carbon
 
 extension NSApplication {
   var popoverWindow: NSWindow? {
@@ -36,6 +37,20 @@ private extension NSWorkspace {
       return
     }
 
-    openApplication(at: url, configuration: .init())
+    // Activate without the default reopen event, which would open the main menu
+    let configuration = Self.OpenConfiguration()
+    configuration.appleEvent = NSAppleEventDescriptor(
+      eventClass: AEEventClass(kASAppleScriptSuite),
+      eventID: AEEventID(kASLaunchEvent),
+      targetDescriptor: nil,
+      returnID: AEReturnID(kAutoGenerateReturnID),
+      transactionID: AETransactionID(kAnyTransactionID)
+    )
+
+    openApplication(at: url, configuration: configuration) { _, error in
+      if let error {
+        Logger.log(.error, "Failed to activate application: \(error.localizedDescription)")
+      }
+    }
   }
 }
